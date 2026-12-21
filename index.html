@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Canasta" />
+    <meta name="theme-color" content="#082A1A" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>Canasta • Hand and Foot 1.01</title>
+    <meta name="description" content="Playable iPhone-first Canasta Hand and Foot card game built around the Rimouski scoring rules." />
+    <meta property="og:title" content="Canasta • Hand and Foot 1.01" />
+    <meta property="og:description" content="Playable iPhone-first Canasta Hand and Foot card game built around the Rimouski scoring rules." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <style>
+      @keyframes brickDrop {
+        0% {
+          transform: translateY(-130vh) scale(0.92);
+          opacity: 0;
+        }
+        60% {
+          transform: translateY(12vh) scale(1.03);
+          opacity: 1;
+        }
+        73% {
+          transform: translateY(-3vh) scale(0.98);
+        }
+        85% {
+          transform: translateY(1.5vh) scale(1.01);
+        }
+        100% {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+      }
+      .animate-brick-drop {
+        animation: brickDrop 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+    </style>
+  </head>
+  <body class="bg-[#082A1A] text-slate-50 antialiased selection:bg-emerald-500/30">
+    <!-- Native Splash Screen Overlay (Renders instantly before JS bundle loads) -->
+    <div id="app-splash-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-4 bg-[#062415] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#0c3822] via-[#062415] to-[#02120a] transition-opacity duration-500">
+      <!-- Subtle Card Table Felt Pattern Background -->
+      <div class="absolute inset-0 pointer-events-none opacity-25 border-[16px] sm:border-[24px] border-emerald-950/70 rounded-[36px] m-3 sm:m-6 shadow-inner"></div>
+
+      <div class="w-full max-w-sm sm:max-w-md flex flex-col items-center space-y-5 text-center animate-brick-drop z-10">
+        <div class="w-full rounded-3xl overflow-hidden border-2 border-amber-400/70 shadow-2xl shadow-black/90 bg-slate-900">
+          <img
+            src="/assets/aistudio/95441706-B788-43AC-B7D7-7BB880AD11EB_e6114af4.png"
+            alt="JG Interactive Gaming — Canasta Hand and Foot"
+            width="800"
+            height="533"
+            fetchpriority="high"
+            class="w-full h-auto block object-cover"
+          />
+        </div>
+
+        {/* Loading Progress Bar & Scrolling Setup Messages */}
+        <div class="w-full space-y-2 px-1">
+          <div id="splash-loading-text" class="text-xs sm:text-sm font-extrabold text-amber-300 tracking-wide drop-shadow-md">
+            Setting up the card table...
+          </div>
+          <div class="w-full h-4 sm:h-5 rounded-full bg-slate-950/85 border border-amber-500/60 p-0.5 overflow-hidden shadow-inner">
+            <div id="splash-progress-fill" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-400 transition-all duration-75 shadow-lg shadow-amber-500/50" style="width: 5%;"></div>
+          </div>
+        </div>
+
+        <button
+          id="splash-continue-btn"
+          type="button"
+          onclick="document.getElementById('app-splash-screen').style.opacity='0'; setTimeout(() => document.getElementById('app-splash-screen').remove(), 500);"
+          class="w-full min-h-[52px] sm:min-h-[56px] px-8 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-2xl shadow-amber-500/40 active:scale-95 transition-all cursor-pointer uppercase tracking-wider"
+          style="font-family: 'Plus Jakarta Sans', sans-serif; display: none; opacity: 0; transition: opacity 0.6s ease;"
+        >
+          <span>Continue to Game</span>
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+    </div>
+    <script>
+      (function() {
+        const messages = [
+          "Setting up the card table...",
+          "Preparing 104-card decks & jokers...",
+          "Assigning Rimouski teams & AI bot players...",
+          "Shuffling personal decks...",
+          "Ready for Canasta Hand and Foot!"
+        ];
+        let progress = 0;
+        const bar = document.getElementById('splash-progress-fill');
+        const textEl = document.getElementById('splash-loading-text');
+        const btn = document.getElementById('splash-continue-btn');
+        
+        const interval = setInterval(() => {
+          progress += 1;
+          if (bar) bar.style.width = progress + '%';
+          
+          let msgIdx = 0;
+          if (progress >= 80) msgIdx = 4;
+          else if (progress >= 60) msgIdx = 3;
+          else if (progress >= 40) msgIdx = 2;
+          else if (progress >= 20) msgIdx = 1;
+          else msgIdx = 0;
+          
+          if (textEl) textEl.textContent = messages[msgIdx];
+          
+          if (progress >= 100) {
+            clearInterval(interval);
+            if (btn) {
+              btn.style.display = 'flex';
+              setTimeout(() => {
+                btn.style.opacity = '1';
+              }, 50);
+            }
+          }
+        }, 50);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
